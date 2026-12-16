@@ -441,9 +441,11 @@
   var rodape = $('.rodape');
   var mainEl = $('#main');
   var fluxoTop = [];   /* posição de cada seção no documento, ignorando o sticky */
+  var stickPx = [];    /* o --stick de cada seção (0, ou negativo quando mais alta que a tela) */
   function ajustaPilha() {
-    pilha.forEach(function (s) {
+    pilha.forEach(function (s, i) {
       var stick = Math.min(0, innerHeight - s.offsetHeight);
+      stickPx[i] = stick;
       s.style.setProperty('--stick', Math.round(stick) + 'px');
     });
     var acc = mainEl.getBoundingClientRect().top + scrollY;
@@ -456,9 +458,10 @@
       acc = top + el.offsetHeight + (parseFloat(cs.marginBottom) || 0);
     });
   }
-  /* Entradas laterais, presas ao scroll: enquanto a folha sobe do pé da tela até o topo, ela é
-     segurada no topo e deslizada da lateral para o lugar; a folha anterior é empurrada um pouco
-     no sentido oposto. Com movimento reduzido nada disso roda. */
+  /* Entradas laterais: a folha já fica presa no seu lugar final (mesma altura de sempre, sem subir
+     da tela) e só desliza no X, da lateral até encaixar, cobrindo a anterior. Nunca sobe e desliza
+     ao mesmo tempo (isso lia como diagonal). A folha anterior é empurrada um pouco no sentido oposto.
+     Com movimento reduzido nada disso roda. */
   var lateralOn = !reduceMQ.matches;
   function lateral() {
     if (!lateralOn) return;
@@ -472,7 +475,7 @@
       if (nat > 0 && nat < h) {
         var t = 1 - nat / h;
         var e = 1 - (1 - t) * (1 - t);
-        s.style.transform = 'translateX(' + Math.round(dir * (1 - e) * w) + 'px)';
+        s.style.transform = 'translate(' + Math.round(dir * (1 - e) * w) + 'px,' + Math.round(stickPx[i] - nat) + 'px)';
         if (!s.classList.contains('entrando')) s.classList.add('entrando');
         if (ant) { ant.style.transform = 'translateX(' + Math.round(-dir * e * w * 0.12) + 'px)'; ant.classList.add('empurrada'); }
       } else {
