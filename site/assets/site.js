@@ -310,45 +310,51 @@
   function onScroll() {
     target = heroProgress();
     if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
-    if (snapEco) { snapEco = false; return; }
-    cancelSnap();
-    if (scrubOn && !reduceMQ.matches) snapT = setTimeout(runSnap, 160);
   }
-  /* Pontos de descanso do scroll do hero: o meio de cada legenda, mais o início (0) e o fim assentado
-     (1). Parado o scroll, se o progresso ficou num vão sem legenda (entre uma banda e a próxima), ele
-     termina sozinho a caminhada até o ponto mais perto — nunca fica parado no meio da transição. */
+  /* As bandas já se tocam (sem vão entre uma e a próxima), então o crossfade sozinho já evita a
+     tela em branco. Isso aqui é só o acabamento: depois que o scroll PARA DE VERDADE (quadro a
+     quadro sem mexer, nunca um tempo fixo de espera — um tempo fixo corria o risco de disparar
+     ainda no meio da desaceleração do toque/trackpad), se sobrou bem na costura entre duas
+     legendas, UMA chamada de scroll suave termina a caminhada até a legenda mais próxima NO
+     SENTIDO em que o usuário rolou por último — nunca devolve pra legenda anterior só porque ela
+     fica geometricamente mais perto (foi exatamente isso que travava antes). A direção vem do
+     próprio quadro a quadro (não do evento scroll, que pode nunca disparar individualmente
+     quando a posição muda rápido demais entre dois quadros). */
   var BREAKS = [0].concat(bands.map(function (b) { return (b.a + b.b) / 2; }), [1]);
-  var snapT = null, snapRaf = null, snapEco = false;
-  function nearestBreak(p) {
-    var best = BREAKS[0], bd = Math.abs(p - best);
-    for (var i = 1; i < BREAKS.length; i++) {
-      var d = Math.abs(p - BREAKS[i]);
-      if (d < bd) { bd = d; best = BREAKS[i]; }
+  /* Só as costuras internas (onde uma banda termina e a próxima já começa) têm o crossfade
+     estreito (~0.02 pra cada lado, igual o "f" do updateCaptions) onde as duas legendas ainda
+     estão se misturando. Em qualquer outro ponto do miolo de uma banda a legenda já está 100%
+     nítida — não mexe no scroll à toa. */
+  var SEAMS = bands.slice(0, -1).map(function (b) { return b.b; });
+  function nearSeam(p) {
+    for (var i = 0; i < SEAMS.length; i++) if (Math.abs(p - SEAMS[i]) <= 0.02) return true;
+    return false;
+  }
+  var dir = 0, correcting = false, watchRaf = null, quiet = 0, watchY = null;
+  function watchStep() {
+    var y = scrollY, d = watchY === null ? 0 : y - watchY;
+    if (Math.abs(d) < 0.5) {
+      quiet++;
+      if (quiet === 8) { if (correcting) correcting = false; else trySnap(); }
+    } else {
+      quiet = 0;
+      if (!correcting) dir = d > 0 ? 1 : -1;
     }
-    return best;
+    watchY = y;
+    watchRaf = scrubOn ? requestAnimationFrame(watchStep) : null;
   }
-  function cancelSnap() {
-    if (snapT) { clearTimeout(snapT); snapT = null; }
-    if (snapRaf) { cancelAnimationFrame(snapRaf); snapRaf = null; }
-  }
-  function runSnap() {
-    snapT = null;
+  function trySnap() {
     var p = heroProgress();
-    if (p <= 0 || p >= 1) return;
-    var alvo = nearestBreak(p);
-    if (Math.abs(alvo - p) < 0.004) return;
+    if (p <= 0 || p >= 1 || !nearSeam(p)) return;
+    var i = 0;
+    while (i < BREAKS.length - 1 && BREAKS[i + 1] <= p) i++;
+    var prev = BREAKS[i], next = BREAKS[Math.min(i + 1, BREAKS.length - 1)];
+    var alvo = dir < 0 ? prev : (dir > 0 ? next : (p - prev < next - p ? prev : next));
     var range = hero.offsetHeight - 2 * innerHeight;
     if (range <= 0) return;
     var destY = hero.getBoundingClientRect().top + scrollY + alvo * range;
-    var fromY = scrollY, t0 = null, dur = 420;
-    snapRaf = requestAnimationFrame(function step(now) {
-      if (t0 === null) t0 = now;
-      var k = clamp((now - t0) / dur, 0, 1);
-      var e = 1 - Math.pow(1 - k, 3);
-      snapEco = true;
-      scrollTo({ top: Math.round(fromY + (destY - fromY) * e), left: 0, behavior: 'instant' });
-      snapRaf = k < 1 ? requestAnimationFrame(step) : null;
-    });
+    correcting = true;
+    scrollTo({ top: Math.round(destY), left: 0, behavior: 'smooth' });
   }
   new IntersectionObserver(function (es) {
     heroOnScreen = es[0].isIntersecting;
@@ -443,12 +449,14 @@
     bands.forEach(function (b) { b.op = -1; b.k = -1; b.on = false; });
     updateCaptions(heroProgress());
     onScroll();
+    if (watchRaf === null) watchRaf = requestAnimationFrame(watchStep);
   }
   function disableScrub() {
     if (!scrubOn) return;
     scrubOn = false;
     removeEventListener('scroll', onScroll);
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    if (watchRaf !== null) { cancelAnimationFrame(watchRaf); watchRaf = null; }
     if (!video.paused) { tocando = false; video.pause(); }
   }
   function applyHeroMode() {
