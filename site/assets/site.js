@@ -308,7 +308,7 @@
     else { rafId = requestAnimationFrame(tick); }
   }
   function onScroll() {
-    target = heroProgress();
+    if (!correcting) target = heroProgress();
     if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
   }
   /* As bandas já se tocam (sem vão entre uma e a próxima), então o crossfade sozinho já evita a
@@ -354,6 +354,11 @@
     if (range <= 0) return;
     var destY = hero.getBoundingClientRect().top + scrollY + alvo * range;
     correcting = true;
+    /* Trava o alvo do vídeo no tempo fixo da legenda agora, pra não ficar ouvindo os eventos de
+       scroll da própria animação abaixo — senão o vídeo levava uma segunda puxada só de acompanhar
+       o scrollTo em voo, depois de já ter assentado. */
+    target = alvo;
+    if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
     scrollTo({ top: Math.round(destY), left: 0, behavior: 'smooth' });
   }
   new IntersectionObserver(function (es) {
