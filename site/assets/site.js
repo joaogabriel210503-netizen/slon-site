@@ -472,7 +472,7 @@
       if (nat > 0 && nat < h) {
         var t = 1 - nat / h;
         var e = 1 - (1 - t) * (1 - t);
-        s.style.transform = 'translate(' + Math.round(dir * (1 - e) * w) + 'px,' + Math.round(nat) + 'px)';
+        s.style.transform = 'translateX(' + Math.round(dir * (1 - e) * w) + 'px)';
         if (!s.classList.contains('entrando')) s.classList.add('entrando');
         if (ant) { ant.style.transform = 'translateX(' + Math.round(-dir * e * w * 0.12) + 'px)'; ant.classList.add('empurrada'); }
       } else {
