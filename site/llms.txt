@@ -1,0 +1,16 @@
+# SLON
+
+> Tecnologia para o que o ERP não controla. A SLON liga o que já existe no sistema de gestão (ERP) de uma indústria ao que ainda vive fora dele, em planilha, papel e WhatsApp, e devolve o controle a quem decide. Sem trocar o ERP. Atende indústrias no Brasil todo.
+
+O site é uma página única, em português: https://slon.app.br/. Todo projeto começa pela Pegada SLON, um dia dentro da fábrica do cliente para acompanhar a operação e conversar com quem executa, antes de falar de preço ou propor qualquer sistema.
+
+## Seções da página
+
+- [Os sinais](https://slon.app.br/#sinais): cinco sinais de que o trabalho de verdade vive fora do sistema (parada de máquina, chamado de manutenção, estoque, produção do dia, expedição) e o que resolve cada um: Controle de Paradas, Chamados de Manutenção, Controle de Estoque, Controle de Produção e Controle de Expedição.
+- [O que muda](https://slon.app.br/#beneficios): os três ganhos para a gestão: visão (informação na hora certa, entre setores), controle (o que vivia em planilha, papel e WhatsApp ganha dono, histórico e hora) e decisão com contexto.
+- [O que fazemos](https://slon.app.br/#frentes): não é software de prateleira. Duas frentes: acoplado ao ERP (puxa o dado do sistema e entrega a visão para decidir no dia) e fora do ERP (mini-sistemas próprios para manutenção, paradas, produção, estoque, expedição e logística, feitos para a realidade de cada fábrica).
+- [A Pegada SLON](https://slon.app.br/#plano): os três passos: a Pegada (um dia no chão de fábrica), sistema sob medida (escopo fechado antes de começar: o que está incluso, quanto custa e quando fica pronto) e implantação com acompanhamento até virar rotina.
+- [Quem somos](https://slon.app.br/#quem): os sócios João Andrade (Operation Expert: CEO de indústria, advogado, relações comerciais) e Gabriel Aragão (Product Engineer: engenharia de IA, redes, infraestrutura e sistemas industriais).
+- [Guia gratuito](https://slon.app.br/#guia): os cinco sinais por dentro, cada um com o que dá para fazer amanhã de manhã, antes de qualquer sistema.
+- [Perguntas](https://slon.app.br/#perguntas): o ERP continua o sistema oficial e nada é trocado; preço e prazo saem no papel antes do sim; o prazo é de semanas; serve para fábrica pequena; a SLON acompanha até o sistema virar rotina.
+- [Agende a Pegada SLON](https://slon.app.br/#pegada): formulário (nome, empresa, cidade e estado, WhatsApp e onde a operação perde o controle) que abre o WhatsApp da SLON com a mensagem pronta.

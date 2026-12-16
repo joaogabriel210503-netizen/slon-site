@@ -1,0 +1,12 @@
+{
+  "name": "SLON",
+  "short_name": "SLON",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "slon-icone.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "theme_color": "#002247",
+  "background_color": "#002247",
+  "display": "standalone"
+}

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLON, controle da operação da indústria</title>
+<meta name="description" content="A SLON devolve o controle da operação para quem construiu a indústria. Tecnologia industrial na Bahia e no Brasil. Agende uma visita presencial.">
+<meta name="theme-color" content="#002247">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" href="slon-icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<!-- Pôster do hero (o maior elemento da primeira tela), entra por JS em site.js (POSTER). As condições
+     espelham LEVE e GATES de lá: cópia -m para celular e toque, nada no hero estático. -->
+<link rel="preload" as="image" href="assets/hero-poster.webp" type="image/webp" fetchpriority="high" media="(prefers-reduced-motion: no-preference) and (min-width: 641px) and (pointer: fine)">
+<link rel="preload" as="image" href="assets/hero-poster-m.webp" type="image/webp" fetchpriority="high" media="(prefers-reduced-motion: no-preference) and ((max-width: 640px) or (pointer: coarse)) and (not ((orientation: landscape) and (pointer: coarse) and (max-height: 560px)))">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fontes da primeira tela, subconjunto latin: Jost é variável (um arquivo serve 300, 400 e 500) e
+     IBM Plex Mono 400 é a do chip e do "Role para entrar". Se o Google trocar a versão (v20, v23),
+     atualizar estes endereços com os do CSS abaixo. -->
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/jost/v20/92zatBhPNqw73oTd4jQmfxI.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- DEPLOY STEP: og:url e og:image apontam para slon.app.br; confirmar a forma canônica (com ou sem www) na publicação -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="SLON · Tecnologia para o que o ERP não controla">
+<meta property="og:description" content="A SLON não vende software. Devolve o controle da operação para quem construiu a indústria. Agende uma visita presencial.">
+<meta property="og:url" content="https://slon.app.br/">
+<meta property="og:image" content="https://slon.app.br/assets/og-image-1200x630.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css?v=202612161800">
+</head>
+<body>
+<a class="pular" href="#main">Pular para o conteúdo</a>
+<div class="ambiente" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="nav-logo" href="#topo" aria-label="SLON, voltar ao início"><canvas id="logo-canvas" aria-hidden="true"></canvas><img class="nav-logo-img" src="assets/slon-assinatura-prata.svg" alt="SLON" width="690" height="218"></a>
+  <video id="logo-video" class="logo-fonte" preload="auto" muted playsinline aria-hidden="true" tabindex="-1"></video>
+  <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir ou fechar o menu"><span></span><span></span></button>
+  <nav class="nav-links" id="nav-links" aria-label="Seções do site">
+    <a href="#sinais">Os sinais</a>
+    <a href="#frentes">O que fazemos</a>
+    <a href="#plano">Como funciona</a>
+    <a href="#quem">Quem somos</a>
+    <a href="#guia">Guia</a>
+    <a href="#perguntas">Perguntas</a>
+    <a class="btn btn-claro nav-cta" href="#pegada">Agende a visita</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero" id="topo" aria-label="A caminhada pela fábrica">
+  <div class="palco" id="palco">
+    <div class="poster" id="poster" aria-hidden="true"></div>
+    <video id="hero-video" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="faixas">
+      <div class="band band-1" data-a="0" data-b="0.10">
+        <p class="chip">SLON · Tecnologia para o que o ERP não controla</p>
+        <h1 class="t-hero">O ERP registra a operação. Mas nem tudo que decide o resultado acontece dentro dele.</h1>
+        <p class="apoio">Entre e veja onde.</p>
+      </div>
+      <div class="band band-2" data-a="0.12" data-b="0.25">
+        <span class="kicker">Produção</span>
+        <p class="t-hero">A máquina parou. Quanto tempo até quem decide saber?</p>
+        <p class="apoio">Apontamento manual, indicador no fim do turno, decisão atrasada.</p>
+      </div>
+      <div class="band band-3" data-a="0.27" data-b="0.41">
+        <span class="kicker">Almoxarifado</span>
+        <p class="t-hero">O sistema diz que tem. O chão diz outra coisa.</p>
+        <p class="apoio">Controle paralelo, material que só uma pessoa acha, dado que existe mas não está na mão na hora.</p>
+      </div>
+      <div class="band band-4" data-a="0.43" data-b="0.57">
+        <span class="kicker">Estoque de produto acabado</span>
+        <p class="t-hero">Você sabe o que tem. Mas consegue prometer o que pode entregar?</p>
+        <p class="apoio">Reserva, pedido, produção futura e o que está no chão raramente contam a mesma história.</p>
+      </div>
+      <div class="band band-5" data-a="0.59" data-b="0.73">
+        <span class="kicker">Expedição e logística</span>
+        <p class="t-hero">O caminhão chegou. O pedido, não.</p>
+        <p class="apoio">Reprogramação, espera, carga trocada. Começou horas antes, em outro setor.</p>
+      </div>
+      <div class="band band-6" data-a="0.78" data-b="1" data-ramp="0.09">
+        <span class="kicker">A operação inteira</span>
+        <p class="t-hero t-assenta">Os setores trabalham juntos. As informações, nem sempre.</p>
+        <p class="sub">A SLON liga o que já existe no seu sistema ao que ainda vive fora dele e devolve o controle a quem decide. Sem trocar o seu ERP.</p>
+        <div class="acoes">
+          <a class="btn btn-claro" href="#pegada">Agende a visita</a>
+          <a class="btn btn-linha" href="#sinais">Veja se é o seu caso</a>
+        </div>
+      </div>
+    </div>
+    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)"/></svg>
+    <div class="cue" aria-hidden="true">Role para entrar</div>
+  </div>
+  <div class="hero-estatico">
+    <!-- Carrega na hora, mas só quando o hero estático é o que aparece (mesma condição do CSS e dos
+         GATES do site.js); no scrub o bloco fica escondido e o <img> fica no GIF vazio, sem download. -->
+    <picture>
+      <source media="(orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce) and (max-width: 640px), (prefers-reduced-motion: reduce) and (pointer: coarse)" type="image/webp" srcset="assets/hero-mobile-m.webp">
+      <source media="(orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce) and (max-width: 640px), (prefers-reduced-motion: reduce) and (pointer: coarse)" srcset="assets/hero-mobile-m.jpg">
+      <source media="(prefers-reduced-motion: reduce)" type="image/webp" srcset="assets/hero-mobile.webp">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero-mobile.jpg">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1920" height="1080" fetchpriority="high">
+    </picture>
+    <div class="bloco">
+      <p class="chip">SLON · Tecnologia para o que o ERP não controla</p>
+      <h1 class="t-hero">Os setores trabalham juntos. As informações, nem sempre.</h1>
+      <p class="sub">A SLON liga o que já existe no seu sistema ao que ainda vive fora dele e devolve o controle a quem decide. Sem trocar o seu ERP.</p>
+      <div class="acoes">
+        <a class="btn btn-claro" href="#pegada">Agende a visita</a>
+        <a class="btn btn-linha" href="#sinais">Veja se é o seu caso</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-profundo" id="sinais" data-campo="azul">
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="rotulo rev">Reconhece algum?</p>
+    <h2 class="t-sec rev">Quem construiu uma indústria não deveria decidir no escuro.</h2>
+    <p class="lede rev">Cinco sinais de que o trabalho de verdade está vivendo fora do sistema. Marque os que acontecem na sua fábrica e veja, na hora, o que resolve cada um.</p>
+    <div class="diagnostico rev">
+      <div class="sinais-lista" role="group" aria-label="Sinais que você reconhece">
+        <button class="sinal-btn" type="button" role="checkbox" aria-checked="false" data-id="paradas" data-produto="Controle de Paradas"><span class="num">01</span><span class="sinal-txt">A parada de máquina só vira número no fim do mês.</span><span class="marca" aria-hidden="true"></span></button>
+        <button class="sinal-btn" type="button" role="checkbox" aria-checked="false" data-id="manutencao" data-produto="Chamados de Manutenção"><span class="num">02</span><span class="sinal-txt">O chamado de manutenção é um grito no corredor.</span><span class="marca" aria-hidden="true"></span></button>
+        <button class="sinal-btn" type="button" role="checkbox" aria-checked="false" data-id="estoque" data-produto="Controle de Estoque"><span class="num">03</span><span class="sinal-txt">O estoque só está certo no dia do inventário.</span><span class="marca" aria-hidden="true"></span></button>
+        <button class="sinal-btn" type="button" role="checkbox" aria-checked="false" data-id="producao" data-produto="Controle de Produção"><span class="num">04</span><span class="sinal-txt">A produção de hoje só se conhece amanhã.</span><span class="marca" aria-hidden="true"></span></button>
+        <button class="sinal-btn" type="button" role="checkbox" aria-checked="false" data-id="expedicao" data-produto="Controle de Expedição"><span class="num">05</span><span class="sinal-txt">A expedição promete com o que acha que tem.</span><span class="marca" aria-hidden="true"></span></button>
+      </div>
+      <aside class="sinais-painel" id="sinais-painel" aria-live="polite">
+        <p class="painel-vazio" id="sinais-vazio">Marque um sinal ao lado. Aparece aqui o que resolve.</p>
+        <ul class="produtos" id="sinais-lista" hidden>
+          <li class="produto" data-for="paradas" hidden><span class="tag">Controle de Paradas</span><p>Resolvemos e devolvemos o controle das suas paradas. Cada parada com hora, motivo e responsável, no mesmo dia.</p></li>
+          <li class="produto" data-for="manutencao" hidden><span class="tag">Chamados de Manutenção</span><p>Resolvemos e devolvemos o controle da sua manutenção. Uma fila só, com prioridade combinada e histórico de cada máquina.</p></li>
+          <li class="produto" data-for="estoque" hidden><span class="tag">Controle de Estoque</span><p>Resolvemos e devolvemos o controle do seu estoque. Saldo certo todo dia, compra sem susto.</p></li>
+          <li class="produto" data-for="producao" hidden><span class="tag">Controle de Produção</span><p>Resolvemos e devolvemos o controle da sua produção. Apontamento no turno e o número certo na reunião da manhã.</p></li>
+          <li class="produto" data-for="expedicao" hidden><span class="tag">Controle de Expedição</span><p>Resolvemos e devolvemos o controle da sua expedição. O que sai hoje, visível para quem separa e para quem carrega.</p></li>
+        </ul>
+        <div class="painel-resumo" id="sinais-resumo" hidden>
+          <p class="conta" id="sinais-conta"></p>
+          <p>Tudo isso nasce de um dia dentro da sua fábrica.</p>
+          <a class="btn btn-claro" href="#pegada">Agende a visita</a>
+        </div>
+      </aside>
+    </div>
+    <p class="fecho rev">Reconheceu dois ou mais? Não é falta de sistema. <strong>É o trabalho de verdade vivendo fora dele.</strong></p>
+  </div>
+</section>
+
+<section class="sec sec-claro" id="beneficios" data-campo="claro" data-entrada="esquerda">
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap grid-2">
+    <div>
+      <p class="rotulo rev">O que muda</p>
+      <h2 class="t-sec rev">Segure para acender a fábrica.</h2>
+      <p class="lede rev">Pressione e segure. É o que a SLON faz na sua operação: acende um setor de cada vez, até a fábrica inteira estar no seu controle.</p>
+      <div class="rev">
+        <button class="segurar" id="segurar" type="button" aria-describedby="segurar-dica" aria-pressed="false"><span class="segurar-anel" aria-hidden="true"></span><span class="segurar-txt">Segure aqui</span></button>
+        <p class="mono dica" id="segurar-dica" aria-live="polite">0% aceso</p>
+      </div>
+      <ul class="beneficios rev">
+        <li class="beneficio" data-limiar="0.34">
+          <h3>Visão</h3>
+          <p>Informação no momento certo, entre setores. Não no fim do turno, não em três versões.</p>
+        </li>
+        <li class="beneficio" data-limiar="0.67">
+          <h3>Controle</h3>
+          <p>O que vivia em planilha, papel e WhatsApp passa a ter dono, histórico e hora.</p>
+        </li>
+        <li class="beneficio" data-limiar="1">
+          <h3>Decisão</h3>
+          <p>Decisão com contexto, antes de o problema chegar na expedição. Você dorme tranquilo porque sabe o que está acontecendo lá dentro.</p>
+        </li>
+      </ul>
+    </div>
+    <figure class="planta rev">
+      <span class="planta-leitura" id="planta-leitura" aria-hidden="true">0% aceso</span>
+      <svg class="planta-svg" viewBox="0 0 520 640" role="img" aria-labelledby="planta-t" xmlns="http://www.w3.org/2000/svg">
+        <title id="planta-t">Planta da fábrica vista de cima: produção, manutenção e chamados, estoque, expedição e o portão. Acende setor por setor enquanto o botão é segurado.</title>
+        <defs>
+          <g id="s-prod">
+            <rect x="60" y="408" width="156" height="184" rx="3"/><rect x="304" y="408" width="156" height="184" rx="3"/>
+            <rect x="78" y="450" width="120" height="28" rx="2"/><rect x="78" y="494" width="120" height="28" rx="2"/><rect x="78" y="538" width="120" height="28" rx="2"/>
+            <rect x="322" y="450" width="120" height="28" rx="2"/><rect x="322" y="494" width="120" height="28" rx="2"/><rect x="322" y="538" width="120" height="28" rx="2"/>
+            <text x="78" y="432">Produção</text>
+          </g>
+          <g id="s-manut">
+            <rect x="60" y="184" width="156" height="208" rx="3"/>
+            <rect x="78" y="226" width="120" height="52" rx="2"/><path d="M78 226 L120 202 L200 202" /><circle cx="186" cy="238" r="7"/><circle cx="186" cy="238" r="1.5"/>
+            <path d="M78 306 H150 M78 328 H170 M78 350 H132 M78 372 H160"/>
+            <text x="78" y="208">Manutenção e chamados</text>
+          </g>
+          <g id="s-estoque">
+            <rect x="304" y="184" width="156" height="208" rx="3"/>
+            <path d="M322 232 H442 M322 266 H442 M322 300 H442 M322 334 H442 M322 368 H442"/>
+            <rect x="330" y="218" width="18" height="14"/><rect x="356" y="218" width="18" height="14"/><rect x="404" y="218" width="18" height="14"/>
+            <rect x="330" y="252" width="18" height="14"/><rect x="380" y="252" width="18" height="14"/><rect x="404" y="252" width="18" height="14"/>
+            <rect x="356" y="286" width="18" height="14"/><rect x="380" y="286" width="18" height="14"/>
+            <rect x="330" y="320" width="18" height="14"/><rect x="356" y="320" width="18" height="14"/><rect x="404" y="320" width="18" height="14"/>
+            <rect x="330" y="354" width="18" height="14"/><rect x="404" y="354" width="18" height="14"/>
+            <text x="322" y="208">Estoque</text>
+          </g>
+          <g id="s-exped">
+            <rect x="60" y="64" width="156" height="104" rx="3"/><rect x="304" y="64" width="156" height="104" rx="3"/>
+            <rect x="78" y="112" width="24" height="24"/><rect x="110" y="112" width="24" height="24"/><rect x="142" y="112" width="24" height="24"/><rect x="174" y="112" width="24" height="24"/>
+            <rect x="322" y="112" width="24" height="24"/><rect x="354" y="112" width="24" height="24"/><rect x="386" y="112" width="24" height="24"/>
+            <text x="78" y="88">Expedição</text>
+          </g>
+          <g id="s-portao">
+            <rect x="222" y="30" width="76" height="14" rx="2"/>
+            <path class="caminho" d="M260 596 V52"/><path d="M252 62 L260 50 L268 62"/>
+            <text x="228" y="22">Portão</text>
+          </g>
+        </defs>
+        <path class="parede" d="M222 48 H40 V608 H480 V48 H298"/>
+        <rect class="corredor" x="228" y="48" width="64" height="560"/>
+        <g class="setor" style="--th:.04"><use class="brilho" href="#s-prod"/><use class="base" href="#s-prod"/><use class="lit" href="#s-prod"/></g>
+        <g class="setor" style="--th:.27"><use class="brilho" href="#s-manut"/><use class="base" href="#s-manut"/><use class="lit" href="#s-manut"/></g>
+        <g class="setor" style="--th:.5"><use class="brilho" href="#s-estoque"/><use class="base" href="#s-estoque"/><use class="lit" href="#s-estoque"/></g>
+        <g class="setor" style="--th:.72"><use class="brilho" href="#s-exped"/><use class="base" href="#s-exped"/><use class="lit" href="#s-exped"/></g>
+        <g class="setor" style="--th:.86"><use class="brilho" href="#s-portao"/><use class="base" href="#s-portao"/><use class="lit" href="#s-portao"/></g>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="sec sec-azul" id="frentes" data-campo="azul" data-borda="costura" data-aba="02 · O que fazemos">
+  <picture>
+    <source media="(max-width: 640px), (pointer: coarse)" type="image/webp" srcset="assets/fabrica-corredor-m.webp">
+    <source media="(max-width: 640px), (pointer: coarse)" srcset="assets/fabrica-corredor-m.jpg">
+    <source type="image/webp" srcset="assets/fabrica-corredor.webp">
+    <img class="fundo-foto" src="assets/fabrica-corredor.jpg" alt="" width="1920" height="1080" loading="lazy" aria-hidden="true">
+  </picture>
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="rotulo rev">O que fazemos</p>
+    <h2 class="t-sec rev">Não é software sob medida.</h2>
+    <p class="lede rev">É uma categoria que ainda não tem nome: a camada que falta entre o sistema e o trabalho. O ERP continua o oficial. A SLON cuida do que fica fora dele, em duas frentes.</p>
+    <div class="frentes rev">
+      <article class="frente">
+        <p class="mono tag">Acoplado ao ERP</p>
+        <h3>O ERP tem o dado, mas não entrega visão.</h3>
+        <p>Puxamos o dado do seu sistema e entregamos a visão que a gestão precisa para decidir no dia, não no fim do mês.</p>
+      </article>
+      <article class="frente">
+        <p class="mono tag">Fora do ERP</p>
+        <h3>O ERP simplesmente não cobre.</h3>
+        <p>Chamado de manutenção, parada de máquina, produção, estoque, expedição e logística. Um mini-sistema próprio, feito para a realidade daquela fábrica.</p>
+      </article>
+    </div>
+    <p class="fecho rev">Nada disso é pacote de prateleira. É feito para a sua fábrica, e só depois de a gente conhecer a sua fábrica.</p>
+  </div>
+</section>
+
+<section class="sec sec-claro" id="plano" data-campo="claro" data-entrada="direita">
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="rotulo rev">Como funciona</p>
+    <h2 class="t-sec rev">Três passos. O primeiro é dentro da sua fábrica.</h2>
+    <p class="lede rev">Antes de falar de preço ou propor qualquer sistema, a gente acompanha a operação, conversa com quem executa e entende onde a informação se perde.</p>
+    <ol class="passos rev">
+      <li class="passo">
+        <span class="num">01</span>
+        <h3>Visita presencial</h3>
+        <p>Entendemos a operação no chão de fábrica. Um dia dentro da operação: pisar no chão, ver a máquina parada, conversar com o operador.</p>
+      </li>
+      <li class="passo">
+        <span class="num">02</span>
+        <h3>Sistema sob medida</h3>
+        <p>Definimos o que precisa ser controlado e como. Escopo fechado antes de começar: o que está incluso, quanto custa e quando fica pronto.</p>
+      </li>
+      <li class="passo">
+        <span class="num">03</span>
+        <h3>Implantação e acompanhamento</h3>
+        <p>Colocamos o sistema para funcionar junto à operação. Treinamos quem vai usar e ficamos por perto até virar rotina.</p>
+      </li>
+    </ol>
+    <ul class="compromissos rev" aria-label="Compromissos">
+      <li>Nenhuma proposta sem conhecer a operação</li>
+      <li>Escopo claro antes de começar</li>
+      <li>A tecnologia se adapta à fábrica, não o contrário.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec sec-profundo" id="quem" data-campo="azul" data-borda="cartao">
+  <div class="quem-fundo" aria-hidden="true"><picture>
+    <source media="(max-width: 640px), (pointer: coarse)" type="image/webp" srcset="assets/hero-ending-m.webp">
+    <source media="(max-width: 640px), (pointer: coarse)" srcset="assets/hero-ending-m.jpg">
+    <source type="image/webp" srcset="assets/hero-ending.webp">
+    <img src="assets/hero-ending.jpg" alt="" width="1600" height="900" loading="lazy">
+  </picture></div>
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="rotulo rev">Quem somos</p>
+    <h2 class="t-sec rev">Já sentamos na sua cadeira.</h2>
+    <p class="lede rev">Um na mesa de decisão, outro no chão de fábrica e no código. Não é fornecedor falando com industrial. É industrial sentado ao lado de industrial.</p>
+    <div class="socios rev">
+      <article class="socio">
+        <span class="inicial" aria-hidden="true">JA</span>
+        <p class="tag">Operation Expert</p>
+        <h3>João Andrade</h3>
+        <p>CEO de indústria, advogado, relações comerciais.</p>
+      </article>
+      <article class="socio">
+        <span class="inicial" aria-hidden="true">GA</span>
+        <p class="tag">Product Engineer</p>
+        <h3>Gabriel Aragão</h3>
+        <p>Engenharia de IA, redes, infraestrutura e sistemas industriais.</p>
+      </article>
+    </div>
+    <p class="fecho rev">Atendemos o Brasil todo.</p>
+  </div>
+</section>
+
+<section class="sec sec-claro" id="guia" data-campo="claro" data-entrada="esquerda">
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="rotulo rev">Guia gratuito</p>
+    <h2 class="t-sec rev">Os cinco sinais, por dentro.</h2>
+    <p class="lede rev">A versão completa de cada sinal, com o que dá para fazer amanhã de manhã, antes de qualquer sistema. Escrito para quem gerencia a fábrica de verdade.</p>
+    <ol class="sinais rev">
+      <li class="sinal-item">
+        <span class="num">01</span>
+        <div>
+          <h3>A parada de máquina só vira número no fim do mês.</h3>
+          <p>Ninguém sabe quantas horas a fábrica parou esta semana, nem por quê. A parada acontece, o operador resolve como dá, e a causa fica na conversa.</p>
+          <p class="fazer"><strong>Amanhã de manhã</strong>Anote cada parada na hora: máquina, hora que parou, hora que voltou, motivo, quem atendeu. Uma semana de anotação já mostra o padrão.</p>
+        </div>
+      </li>
+      <li class="sinal-item">
+        <span class="num">02</span>
+        <div>
+          <h3>O chamado de manutenção é um grito no corredor.</h3>
+          <p>O operador avisa de boca, o mecânico atende quem grita mais alto. Não existe fila, prioridade nem histórico. O mesmo defeito volta e parece novo.</p>
+          <p class="fazer"><strong>Amanhã de manhã</strong>Uma fila só, num quadro ou num caderno. Quem abriu, quando abriu, quando fechou. Prioridade combinada, não gritada.</p>
+        </div>
+      </li>
+      <li class="sinal-item">
+        <span class="num">03</span>
+        <div>
+          <h3>O estoque só está certo no dia do inventário.</h3>
+          <p>A compra é feita por susto. Falta insumo na segunda, sobra no fim do mês, e o dinheiro fica parado na prateleira.</p>
+          <p class="fazer"><strong>Amanhã de manhã</strong>Escolha os vinte itens que param a produção se faltarem. Conte esses vinte toda semana. O resto espera o inventário.</p>
+        </div>
+      </li>
+      <li class="sinal-item">
+        <span class="num">04</span>
+        <div>
+          <h3>A produção de hoje só se conhece amanhã.</h3>
+          <p>O apontamento é feito à noite, de memória, numa planilha que só uma pessoa preenche. A reunião da manhã discute ontem, e cada um traz um número.</p>
+          <p class="fazer"><strong>Amanhã de manhã</strong>Apontamento no fim de cada turno, pela pessoa que produziu, no mesmo lugar. Um número só, na mesma hora, todos os dias.</p>
+        </div>
+      </li>
+      <li class="sinal-item">
+        <span class="num">05</span>
+        <div>
+          <h3>A expedição promete com o que acha que tem.</h3>
+          <p>O caminhão espera na doca porque o pedido não estava separado. O cliente liga perguntando onde está, e a resposta é procurar alguém que sabe.</p>
+          <p class="fazer"><strong>Amanhã de manhã</strong>Uma lista do que sai hoje, fechada de manhã, visível para quem separa e para quem carrega. O que não está na lista não foi prometido.</p>
+        </div>
+      </li>
+    </ol>
+    <p class="fecho rev">Se dois ou mais desses sinais são a sua fábrica agora, o próximo passo é simples: <a href="#pegada">agende uma visita presencial</a>.</p>
+  </div>
+</section>
+
+<section class="sec sec-papel" id="perguntas" data-campo="papel" data-borda="diagonal-inv">
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="rotulo rev">Perguntas</p>
+    <h2 class="t-sec rev">O que todo industrial pergunta antes.</h2>
+    <div class="faq rev">
+      <details class="destaque" open>
+        <summary><span class="destaque-rotulo">A pergunta que mais ouvimos</span><span class="pergunta">Vocês vão mexer no meu ERP?</span></summary>
+        <div class="faq-corpo"><p>Não. O ERP continua o sistema oficial da sua empresa. A SLON trabalha ao lado dele: puxa o dado que ele já tem e cuida do que ele não cobre. Nada é trocado, nada é desligado.</p></div>
+      </details>
+      <details>
+        <summary><span class="pergunta">Já contratamos um sistema e ninguém usou. Por que seria diferente?</span></summary>
+        <div class="faq-corpo"><p>Porque a gente começa dentro da sua fábrica, com quem vai usar. O sistema nasce da rotina de quem opera, não de um manual. E a gente fica até virar rotina.</p></div>
+      </details>
+      <details>
+        <summary><span class="pergunta">Quanto custa?</span></summary>
+        <div class="faq-corpo"><p>Depende do que vive fora do sistema hoje. O escopo fecha antes de começar, com preço e prazo no papel. Você sabe o valor antes de dizer sim.</p></div>
+      </details>
+      <details>
+        <summary><span class="pergunta">Quanto tempo leva?</span></summary>
+        <div class="faq-corpo"><p>Semanas, não anos. O prazo sai na proposta, depois da visita presencial.</p></div>
+      </details>
+      <details>
+        <summary><span class="pergunta">Minha fábrica é pequena. Vale a pena?</span></summary>
+        <div class="faq-corpo"><p>Se tem planilha paralela e decisão no escuro, vale. O sistema é do tamanho do problema, não do tamanho da fábrica.</p></div>
+      </details>
+      <details>
+        <summary><span class="pergunta">E depois da entrega, vocês somem?</span></summary>
+        <div class="faq-corpo"><p>Não. O terceiro passo é acompanhar. A gente só sai quando o sistema virou rotina.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-cta" id="pegada" data-campo="azul" data-entrada="direita">
+  <div class="campo" aria-hidden="true"></div>
+  <div class="wrap grid-2">
+    <div>
+      <p class="rotulo rev">O próximo passo</p>
+      <h2 class="t-sec rev">Agende uma visita presencial.</h2>
+      <p class="lede rev">Quem construiu uma indústria não devia precisar adivinhar o que acontece dentro dela. A gente vai até a sua fábrica antes de falar de preço. Depois, é escopo fechado, com preço e prazo no papel.</p>
+      <p class="pegada-linha mono rev">A SLON não vende software. Devolve o controle da operação para quem construiu a indústria.</p>
+    </div>
+    <div class="rev">
+      <form class="form" id="form-pegada" novalidate>
+        <label>Seu nome <input name="nome" type="text" required autocomplete="name"></label>
+        <label>Empresa <input name="empresa" type="text" required autocomplete="organization"></label>
+        <label>Cidade e estado <input name="cidade" type="text" required autocomplete="address-level2"></label>
+        <label>WhatsApp <input name="whatsapp" type="tel" required autocomplete="tel" inputmode="tel"></label>
+        <label>Onde a operação perde o controle hoje? <textarea name="hoje" rows="4"></textarea></label>
+        <input type="hidden" name="sinais" id="form-sinais" value="">
+        <p class="micro sinais-linha" id="form-sinais-linha" hidden>Sinais que você marcou: <span id="form-sinais-txt"></span></p>
+        <button class="btn btn-claro" type="submit">Agende a visita</button>
+        <p class="micro">Sem proposta antes de conhecer a sua operação. O botão abre o seu WhatsApp com a mensagem pronta para a SLON.</p>
+        <p class="erro" aria-live="polite"></p>
+      </form>
+      <div class="sucesso" id="sucesso" hidden tabindex="-1">
+        <h3>Sua mensagem está pronta no WhatsApp.</h3>
+        <p>É só enviar. Um de nós responde para combinar o dia da visita presencial.</p>
+        <p><a id="sucesso-link" href="#pegada" target="_blank" rel="noopener">Não abriu? Toque aqui para abrir o WhatsApp.</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="rodape">
+  <div class="wrap">
+    <div>
+      <img src="assets/slon-assinatura-prata.svg" alt="SLON" width="690" height="218">
+      <p class="frase">Tecnologia para o que o ERP não controla.</p>
+      <p class="elefante">SLON quer dizer elefante. Elefante não esquece.</p>
+      <p class="local">Bahia, Brasil</p>
+      <p class="local contato"><a href="https://instagram.com/slon.br" target="_blank" rel="noopener">Instagram @slon.br</a> · <a id="rodape-whatsapp" href="https://wa.me/5575988691743" target="_blank" rel="noopener">WhatsApp 75 98869-1743</a></p>
+    </div>
+    <nav aria-label="Rodapé">
+      <a href="#sinais">Os sinais</a>
+      <a href="#frentes">O que fazemos</a>
+      <a href="#plano">Como funciona</a>
+      <a href="#quem">Quem somos</a>
+      <a href="#guia">Guia</a>
+      <a href="#perguntas">Perguntas</a>
+      <a href="#pegada">Agende a visita</a>
+    </nav>
+  </div>
+  <p class="credito">Desenvolvido com <span class="coracao" aria-hidden="true">♥</span> pela <img src="assets/slon-assinatura-offwhite-500.png" alt="SLON" class="credito-logo" width="500" height="158"></p>
+</footer>
+
+<script src="assets/campo.js?v=202612161800" defer></script>
+<script src="assets/site.js?v=202612161800" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.claude/
+CLAUDE.md
+.env
+hostgator.env
+.dev.vars
+.wrangler/
+node_modules/
+.DS_Store
