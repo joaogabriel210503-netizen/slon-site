@@ -180,6 +180,7 @@
   }
   /* Toca sozinha ao carregar; se o autoplay mudo for bloqueado, assenta direto no quadro final. */
   function playLogo() {
+    logoVideo.playbackRate = 1.35;
     var p = logoVideo.play();
     if (p && p.then) p.catch(logoFim);
     logoRaf = requestAnimationFrame(logoTick);
@@ -309,6 +310,45 @@
   function onScroll() {
     target = heroProgress();
     if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
+    if (snapEco) { snapEco = false; return; }
+    cancelSnap();
+    if (scrubOn && !reduceMQ.matches) snapT = setTimeout(runSnap, 160);
+  }
+  /* Pontos de descanso do scroll do hero: o meio de cada legenda, mais o início (0) e o fim assentado
+     (1). Parado o scroll, se o progresso ficou num vão sem legenda (entre uma banda e a próxima), ele
+     termina sozinho a caminhada até o ponto mais perto — nunca fica parado no meio da transição. */
+  var BREAKS = [0].concat(bands.map(function (b) { return (b.a + b.b) / 2; }), [1]);
+  var snapT = null, snapRaf = null, snapEco = false;
+  function nearestBreak(p) {
+    var best = BREAKS[0], bd = Math.abs(p - best);
+    for (var i = 1; i < BREAKS.length; i++) {
+      var d = Math.abs(p - BREAKS[i]);
+      if (d < bd) { bd = d; best = BREAKS[i]; }
+    }
+    return best;
+  }
+  function cancelSnap() {
+    if (snapT) { clearTimeout(snapT); snapT = null; }
+    if (snapRaf) { cancelAnimationFrame(snapRaf); snapRaf = null; }
+  }
+  function runSnap() {
+    snapT = null;
+    var p = heroProgress();
+    if (p <= 0 || p >= 1) return;
+    var alvo = nearestBreak(p);
+    if (Math.abs(alvo - p) < 0.004) return;
+    var range = hero.offsetHeight - 2 * innerHeight;
+    if (range <= 0) return;
+    var destY = hero.getBoundingClientRect().top + scrollY + alvo * range;
+    var fromY = scrollY, t0 = null, dur = 420;
+    snapRaf = requestAnimationFrame(function step(now) {
+      if (t0 === null) t0 = now;
+      var k = clamp((now - t0) / dur, 0, 1);
+      var e = 1 - Math.pow(1 - k, 3);
+      snapEco = true;
+      scrollTo({ top: Math.round(fromY + (destY - fromY) * e), left: 0, behavior: 'instant' });
+      snapRaf = k < 1 ? requestAnimationFrame(step) : null;
+    });
   }
   new IntersectionObserver(function (es) {
     heroOnScreen = es[0].isIntersecting;
