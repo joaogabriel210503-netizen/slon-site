@@ -516,6 +516,10 @@
      ao mesmo tempo (isso lia como diagonal). A folha anterior é empurrada um pouco no sentido oposto.
      Com movimento reduzido nada disso roda. */
   var lateralOn = !reduceMQ.matches;
+  /* scrollY cru tem micro-ruído (trackpad/touch reais não são perfeitamente monotônicos,
+     ao contrário de um salto de teste). O hero já suaviza isso com o lerp do tick(); aqui
+     era direto, por isso tremia perto do fim do gesto. */
+  var smoothY = scrollY;
   function lateral() {
     if (!lateralOn) return;
     var h = innerHeight, w = innerWidth;
@@ -523,7 +527,7 @@
       var modo = s.dataset.entrada;
       if (!modo || fluxoTop[i] == null) return;
       var dir = modo === 'direita' ? 1 : -1;
-      var nat = fluxoTop[i] - scrollY;
+      var nat = fluxoTop[i] - smoothY;
       var ant = i > 0 ? pilha[i - 1] : null;
       if (nat > 0 && nat < h) {
         var t = 1 - nat / h;
@@ -558,7 +562,14 @@
     });
   }
   var cobRaf = null;
-  function agendaCobertura() { if (cobRaf === null) cobRaf = requestAnimationFrame(function () { cobRaf = null; lateral(); cobertura(); }); }
+  function passoCobertura() {
+    var convergiu = Math.abs(scrollY - smoothY) < 0.5;
+    smoothY = convergiu ? scrollY : smoothY + (scrollY - smoothY) * 0.3;
+    lateral();
+    cobertura();
+    cobRaf = convergiu ? null : requestAnimationFrame(passoCobertura);
+  }
+  function agendaCobertura() { if (cobRaf === null) cobRaf = requestAnimationFrame(passoCobertura); }
   addEventListener('scroll', agendaCobertura, { passive: true });
   var pilhaTimer = null;
   addEventListener('resize', function () { clearTimeout(pilhaTimer); pilhaTimer = setTimeout(function () { ajustaPilha(); lateral(); cobertura(); }, 120); });
