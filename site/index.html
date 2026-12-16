@@ -16,14 +16,10 @@
      espelham LEVE e GATES de lá: cópia -m para celular e toque, nada no hero estático. -->
 <link rel="preload" as="image" href="assets/hero-poster.webp" type="image/webp" fetchpriority="high" media="(prefers-reduced-motion: no-preference) and (min-width: 641px) and (pointer: fine)">
 <link rel="preload" as="image" href="assets/hero-poster-m.webp" type="image/webp" fetchpriority="high" media="(prefers-reduced-motion: no-preference) and ((max-width: 640px) or (pointer: coarse)) and (not ((orientation: landscape) and (pointer: coarse) and (max-height: 560px)))">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Fontes da primeira tela, subconjunto latin: Jost é variável (um arquivo serve 300, 400 e 500) e
-     IBM Plex Mono 400 é a do chip e do "Role para entrar". Se o Google trocar a versão (v20, v23),
-     atualizar estes endereços com os do CSS abaixo. -->
-<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/jost/v20/92zatBhPNqw73oTd4jQmfxI.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Fontes hospedadas localmente (assets/fonts/, @font-face em site.css), subconjunto latin: Jost é
+     variável (um arquivo serve 300, 400 e 500) e IBM Plex Mono 400 é a do chip e do "Role para entrar". -->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/jost-variable-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibmplexmono-400-latin.woff2" crossorigin>
 <!-- DEPLOY STEP: og:url e og:image apontam para slon.app.br; confirmar a forma canônica (com ou sem www) na publicação -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="SLON · Tecnologia para o que o ERP não controla">
@@ -33,7 +29,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/site.css?v=202612162000">
+<link rel="stylesheet" href="assets/site.css?v=202612162100">
 </head>
 <body>
 <a class="pular" href="#main">Pular para o conteúdo</a>
@@ -462,7 +458,7 @@
   <p class="credito">Desenvolvido com <span class="coracao" aria-hidden="true">♥</span> pela <img src="assets/slon-assinatura-offwhite-500.png" alt="SLON" class="credito-logo" width="500" height="158"></p>
 </footer>
 
-<script src="assets/campo.js?v=202612162000" defer></script>
-<script src="assets/site.js?v=202612162000" defer></script>
+<script src="assets/campo.js?v=202612162100" defer></script>
+<script src="assets/site.js?v=202612162100" defer></script>
 </body>
 </html>

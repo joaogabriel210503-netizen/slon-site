@@ -1,4 +1,9 @@
 /* SLON: site cinematográfico guiado por scroll. Tokens da marca (só azul e off-white; prata só no logo). */
+/* Fontes hospedadas localmente (não é mais Google Fonts): tira o load-blocking de um domínio externo.
+   Jost é variável, um arquivo cobre 300/400/500; IBM Plex Mono é estático, um arquivo por peso. */
+@font-face{font-family:"Jost";font-style:normal;font-weight:300 500;font-display:swap;src:url("fonts/jost-variable-latin.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/ibmplexmono-400-latin.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/ibmplexmono-500-latin.woff2") format("woff2")}
 :root{
   --canvas:#001B3A;--canvas-2:#002247;--panel:#0B2B55;--ceu:#0056A6;
   --claro:#F5F5F3;--papel:#FBFBFA;--linha-azul:#1C3A5E;--linha-clara:#DCDDDB;
