@@ -312,10 +312,15 @@
   }
   new IntersectionObserver(function (es) {
     heroOnScreen = es[0].isIntersecting;
-    nav.classList.toggle('solid', !heroOnScreen);
     if (heroOnScreen && scrubOn) onScroll();
     if (!heroOnScreen && !video.paused) { tocando = false; video.pause(); }
   }, { threshold: 0 }).observe(hero);
+  /* O fundo embaçado do menu segue o scroll puro, à parte do scrub do hero: cobre também o trecho em
+     que a próxima seção já sobe por cima do fim do hero (#sinais com margin-top negativo), onde o
+     hero ainda conta como "na tela" para o observer acima mas o conteúdo novo já precisa passar atrás. */
+  function updateNavSolid() { nav.classList.toggle('solid', scrollY > 4); }
+  addEventListener('scroll', updateNavSolid, { passive: true });
+  updateNavSolid();
 
   function failVideo() {
     if (palco.classList.contains('video-failed')) return;
