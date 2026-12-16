@@ -119,17 +119,14 @@
   var target = 0, shown = 0, rafId = null, lastTick = 0, heroOnScreen = true, loadK = 0, scrubOn = false, heroInit = false, cueOff = false;
 
   /* A marca no menu: o clipe do elefante, desenhado num canvas com o fundo azul recortado por
-     luminância. Na abertura fica parado no elefante grande (LOGO_T.inicio). O scroll comanda o clipe
-     nos primeiros LOGO_SCROLL_PX pixels de rolagem (umas duas roladas de mouse ou trackpad), só para
-     frente: rolar de volta não desfaz. Completo, fica estático assentado e a barra encolhe junto. */
+     luminância. Toca sozinha ao abrir a página, do início (LOGO_T.inicio) ao fim (LOGO_T.fim), no
+     tempo original do vídeo, sem relação com o scroll. Completo, fica estático assentado. */
   var LOGO_T = { inicio: 0.5, fim: 5.05 };
-  var LOGO_SCROLL_PX = 360;
   var logoVideo = $('#logo-video');
   var logoCanvas = $('#logo-canvas');
   var logoCtx = logoCanvas.getContext('2d', { willReadFrequently: true });
   var logoReady = false, logoBusy = false, logoPending = null, logoT = -1, logoDrawn = false;
-  var logoEstado = 'inicio';   /* 'inicio' (segue o scroll) ou 'fim' (assentado) */
-  var logoMax = 0;             /* maior rolagem já vista, em pixels: a catraca do clipe */
+  var logoRaf = null, logoStarted = false;
   function logoDims() {
     var r = logoCanvas.getBoundingClientRect();
     var dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
@@ -158,7 +155,8 @@
   logoVideo.addEventListener('seeked', function () {
     logoBusy = false;
     drawLogo();
-    if (logoPending !== null) { var t = logoPending; logoPending = null; seekLogo(t); }
+    if (logoPending !== null) { var t = logoPending; logoPending = null; seekLogo(t); return; }
+    if (!logoStarted) { logoStarted = true; playLogo(); }
   });
   logoVideo.addEventListener('error', function () { logoBusy = false; logoPending = null; logoFalha(); });
   logoVideo.addEventListener('loadedmetadata', function () {
@@ -166,14 +164,25 @@
     logoDims();
     logoT = LOGO_T.inicio;
     seekLogo(LOGO_T.inicio);
-    driveLogo(heroProgress());
   }, { once: true });
   addEventListener('resize', function () { if (logoReady) { logoDims(); drawLogo(); } });
   function logoFim() {
-    logoEstado = 'fim';
+    if (logoRaf !== null) { cancelAnimationFrame(logoRaf); logoRaf = null; }
+    logoVideo.pause();
     logoT = Math.min(LOGO_T.fim, logoVideo.duration - 0.05);
     seekLogo(logoT);
     nav.classList.add('marca-assentada');
+  }
+  function logoTick() {
+    drawLogo();
+    if (logoVideo.paused || logoVideo.ended || logoVideo.currentTime >= LOGO_T.fim) { logoFim(); return; }
+    logoRaf = requestAnimationFrame(logoTick);
+  }
+  /* Toca sozinha ao carregar; se o autoplay mudo for bloqueado, assenta direto no quadro final. */
+  function playLogo() {
+    var p = logoVideo.play();
+    if (p && p.then) p.catch(logoFim);
+    logoRaf = requestAnimationFrame(logoTick);
   }
   /* O clipe da marca (menos de 1 MB) chega inteiro como Blob, para buscar quadros na hora mesmo
      numa aba em segundo plano; se a busca falhar, o arquivo entra direto. */
@@ -195,18 +204,6 @@
     logoBusy = true;
     logoVideo.currentTime = t;
   }
-  function driveLogo(p) {
-    if (!logoReady || logoEstado === 'fim') return;
-    var range = hero.offsetHeight - innerHeight;
-    if (range <= 0) return;
-    var px = p * range;
-    if (px > logoMax) logoMax = px;
-    var u = clamp(logoMax / LOGO_SCROLL_PX, 0, 1);
-    if (u >= 1) { logoFim(); return; }
-    var t = LOGO_T.inicio + u * (LOGO_T.fim - LOGO_T.inicio);
-    if (Math.abs(t - logoT) > 0.004) { logoT = t; seekLogo(t); }
-  }
-
   /* O hero tem 100vh a mais no fim, em que o quadro final fica parado enquanto a primeira seção sobe
      por cima; esse trecho não entra no progresso do vídeo. */
   function heroProgress() {
@@ -257,7 +254,6 @@
   function fabricaP(p) { return p; }
 
   function updateCaptions(p) {
-    driveLogo(p);
     var pf = p;
     bands.forEach(function (b, i) {
       var f = Math.min(0.02, (b.b - b.a) / 3);
