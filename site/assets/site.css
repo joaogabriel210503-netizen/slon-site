@@ -181,6 +181,10 @@ input,textarea{font:inherit;color:inherit}
    --stick calculado no JS) enquanto a seguinte sobe por cima dela como uma folha, com cantos
    arredondados e sombra. Nunca existe linha reta entre azul e off-white. Fundos opacos por isso. */
 .sec{position:sticky;top:var(--stick,0px);z-index:2;padding:clamp(76px,10vw,140px) 0;border-radius:28px 28px 0 0;box-shadow:0 -26px 64px rgba(0,10,26,.38);--bg:var(--canvas)}
+/* O canto arredondado corta o próprio fundo da folha; sem isso, o que aparece ali atrás é a folha
+   anterior (pode ser off-white sobre uma folha escura). Um forro quadrado, da própria cor desta
+   folha, atrás do recorte, fecha esse canto antes que ele revele a folha de baixo. */
+.sec::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg)}
 .wrap{position:relative;width:min(1120px,calc(100% - 48px));margin:0 auto}
 .sec-claro{background:var(--claro);color:var(--text-dark);--bg:var(--claro)}
 .sec-papel{background:var(--papel);color:var(--text-dark);--bg:var(--papel)}
@@ -206,12 +210,6 @@ input,textarea{font:inherit;color:inherit}
 .sec[data-borda="larga"]::before{content:"";position:absolute;left:10px;right:10px;top:10px;height:70px;border:1px solid var(--linha-azul);border-bottom:0;border-radius:56px 56px 0 0;pointer-events:none}
 .sec-claro[data-borda="larga"]::before,.sec-papel[data-borda="larga"]::before{border-color:var(--linha-clara)}
 
-/* Entrada lateral: a folha chega pelo lado, como a câmera indo para o lado, comandada pelo scroll
-   (JS calcula o deslocamento). data-entrada: esquerda (da esquerda para a direita) ou direita.
-   A folha anterior desliza um pouco no sentido oposto, para a tela inteira parecer que se move. */
-.sec[data-entrada]{border-radius:28px;will-change:transform}
-.sec.entrando{box-shadow:0 0 90px rgba(0,10,26,.52)}
-.sec.empurrada{will-change:transform}
 .rotulo{font-weight:500;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:18px}
 .sec-claro .rotulo,.sec-papel .rotulo{color:var(--text-dark-2)}
 .t-sec{font-weight:500;font-size:clamp(1.8rem,3.3vw,2.9rem);line-height:1.12;letter-spacing:-.012em;max-width:24ch}
