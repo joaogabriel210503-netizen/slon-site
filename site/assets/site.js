@@ -116,7 +116,7 @@
      index.html pede este mesmo arquivo. */
   var POSTER = LEVE ? 'assets/hero-poster-m' : 'assets/hero-poster';
 
-  var target = 0, shown = 0, rafId = null, lastTick = 0, heroOnScreen = true, loadK = 0, scrubOn = false, heroInit = false, cueOff = false;
+  var rafId = null, heroOnScreen = true, loadK = 0, scrubOn = false, heroInit = false, cueOff = false;
 
   /* A marca no menu: o clipe do elefante, desenhado num canvas com o fundo azul recortado por
      luminância. Toca sozinha ao abrir a página, do início (LOGO_T.inicio) ao fim (LOGO_T.fim), no
@@ -245,10 +245,13 @@
       /* Aquece o decodificador: um play e pause em vídeo mudo é permitido sem toque e faz o celular
          desenhar o quadro buscado em vez de ficar preto. */
       var p = video.play();
-      if (p && p.then) p.then(function () { if (!tocando) { video.pause(); requestSeek(fabricaP(heroProgress()) * video.duration); } }).catch(function () {});
+      if (p && p.then) p.then(function () { if (!tocando) { video.pause(); if (!trans) requestSeek(fabricaP(BREAKS[idx]) * video.duration); } }).catch(function () {});
       else video.pause();
     }
-    if (!tocando) requestSeek(fabricaP(heroProgress()) * video.duration);
+    /* 'canplay' pode disparar de novo durante uma transição em andamento (depois de um seek, o
+       vídeo passa por 'seeking' e reavalia); nesse caso quem manda no quadro é o tick() — se esse
+       reseek aqui também mandasse, puxava direto pro frame final e brigava com o easing. */
+    if (!tocando && !trans) requestSeek(fabricaP(BREAKS[idx]) * video.duration);
   });
 
   /* Progresso do hero (0 a 1). A marca no menu e as legendas seguem o mesmo progresso. */
@@ -283,76 +286,87 @@
     if (Math.abs(t - video.currentTime) > 0.001) requestSeek(t);
   }
 
-  function tick(now) {
-    var dt = Math.min(100, now - (lastTick || now));
-    lastTick = now;
-    var k = 0.12;
-    shown += (target - shown) * (1 - Math.pow(1 - k, dt / 16.667));
-    var convergiu = Math.abs(target - shown) < 0.0005;
-    if (convergiu) shown = target;
-    driveVideo(fabricaP(shown) * video.duration);
-    updateCaptions(shown);
-    var aindaToca = tocando && !video.paused && !video.ended;
-    if (convergiu && !aindaToca) { rafId = null; lastTick = 0; }
-    else { rafId = requestAnimationFrame(tick); }
-  }
-  function onScroll() {
-    if (!correcting) target = heroProgress();
-    if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
-  }
-  /* As bandas já se tocam (sem vão entre uma e a próxima), então o crossfade sozinho já evita a
-     tela em branco. Isso aqui é só o acabamento: depois que o scroll PARA DE VERDADE (quadro a
-     quadro sem mexer, nunca um tempo fixo de espera — um tempo fixo corria o risco de disparar
-     ainda no meio da desaceleração do toque/trackpad), se sobrou bem na costura entre duas
-     legendas, UMA chamada de scroll suave termina a caminhada até a legenda mais próxima NO
-     SENTIDO em que o usuário rolou por último — nunca devolve pra legenda anterior só porque ela
-     fica geometricamente mais perto (foi exatamente isso que travava antes). A direção vem do
-     próprio quadro a quadro (não do evento scroll, que pode nunca disparar individualmente
-     quando a posição muda rápido demais entre dois quadros). */
+  /* Cada legenda trava num frame fixo do vídeo (o meio do trecho a/b da banda). Qualquer gesto de
+     scroll — fraco ou forte, não importa a força — anda exatamente 1 passo entre esses frames
+     fixos, nunca mais que isso. A transição é uma caminhada com easing (vídeo, legenda e scroll
+     da página, todos juntos), nunca um corte seco nem um scrub contínuo. Enquanto ela roda, novo
+     scroll fica travado (senão uma rolagem forte pularia mais de 1 legenda). */
   var BREAKS = [0].concat(bands.map(function (b) { return (b.a + b.b) / 2; }), [1]);
-  /* Só as costuras internas (onde uma banda termina e a próxima já começa) têm o crossfade
-     estreito (~0.02 pra cada lado, igual o "f" do updateCaptions) onde as duas legendas ainda
-     estão se misturando. Em qualquer outro ponto do miolo de uma banda a legenda já está 100%
-     nítida — não mexe no scroll à toa. */
-  var SEAMS = bands.slice(0, -1).map(function (b) { return b.b; });
-  function nearSeam(p) {
-    for (var i = 0; i < SEAMS.length; i++) if (Math.abs(p - SEAMS[i]) <= 0.02) return true;
-    return false;
+  var idx = 0, trans = null;
+  var TRANS_MS = 560, LOCK_MS = 220, lockUntil = 0;
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function travado() { return !!trans || performance.now() < lockUntil; }
+  function podeAvancar(descendo) { return descendo ? idx < BREAKS.length - 1 : idx > 0; }
+  function syncIdx(force) {
+    var p = heroProgress(), melhor = 0, dist = Infinity;
+    for (var i = 0; i < BREAKS.length; i++) { var d = Math.abs(BREAKS[i] - p); if (d < dist) { dist = d; melhor = i; } }
+    if (!force && melhor === idx) return;
+    idx = melhor;
+    driveVideo(fabricaP(BREAKS[idx]) * video.duration);
+    updateCaptions(BREAKS[idx]);
   }
-  var dir = 0, correcting = false, watchRaf = null, quiet = 0, watchY = null;
-  function watchStep() {
-    var y = scrollY, d = watchY === null ? 0 : y - watchY;
-    if (Math.abs(d) < 0.5) {
-      quiet++;
-      if (quiet === 8) { if (correcting) correcting = false; else trySnap(); }
-    } else {
-      quiet = 0;
-      if (!correcting) dir = d > 0 ? 1 : -1;
-    }
-    watchY = y;
-    watchRaf = scrubOn ? requestAnimationFrame(watchStep) : null;
-  }
-  function trySnap() {
-    var p = heroProgress();
-    if (p <= 0 || p >= 1 || !nearSeam(p)) return;
-    var i = 0;
-    while (i < BREAKS.length - 1 && BREAKS[i + 1] <= p) i++;
-    var prev = BREAKS[i], next = BREAKS[Math.min(i + 1, BREAKS.length - 1)];
-    var alvo = dir < 0 ? prev : (dir > 0 ? next : (p - prev < next - p ? prev : next));
+  function stepTo(novoIdx) {
+    if (trans || novoIdx === idx) return;
+    var fromP = BREAKS[idx], toP = BREAKS[novoIdx];
     var range = hero.offsetHeight - 2 * innerHeight;
-    if (range <= 0) return;
-    var destY = hero.getBoundingClientRect().top + scrollY + alvo * range;
-    correcting = true;
-    /* Trava o alvo do vídeo no tempo fixo da legenda agora, pra não ficar ouvindo os eventos de
-       scroll da própria animação abaixo — senão o vídeo levava uma segunda puxada só de acompanhar
-       o scrollTo em voo, depois de já ter assentado. */
-    target = alvo;
-    if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
-    scrollTo({ top: Math.round(destY), left: 0, behavior: 'smooth' });
+    var toY = hero.getBoundingClientRect().top + scrollY + toP * range;
+    idx = novoIdx;
+    trans = { fromP: fromP, toP: toP, fromY: scrollY, toY: toY, t0: performance.now() };
+    if (rafId === null) rafId = requestAnimationFrame(tick);
   }
+  function tick(now) {
+    if (!trans) { rafId = null; return; }
+    var t = clamp((now - trans.t0) / TRANS_MS, 0, 1), e = easeInOutCubic(t);
+    var p = trans.fromP + (trans.toP - trans.fromP) * e;
+    /* behavior:'instant' pra não somar com o scroll-behavior:smooth do <html> — cada quadro já
+       traz o próprio easing, um smooth por cima só deixaria a caminhada mole/atrasada. */
+    scrollTo({ top: Math.round(trans.fromY + (trans.toY - trans.fromY) * e), left: 0, behavior: 'instant' });
+    driveVideo(fabricaP(p) * video.duration);
+    updateCaptions(p);
+    if (t >= 1) { trans = null; lockUntil = performance.now() + LOCK_MS; }
+    rafId = trans ? requestAnimationFrame(tick) : null;
+  }
+  /* Rede de segurança pra scroll que não passa pelo wheel/touch abaixo (barra de rolagem, teclado):
+     sem isso o vídeo ficaria preso no idx antigo. Não anima, só reassenta no frame fixo mais perto. */
+  function onNativeScroll() {
+    if (trans || !scrubOn || !heroOnScreen) return;
+    syncIdx(false);
+  }
+  addEventListener('scroll', onNativeScroll, { passive: true });
+  function heroWheel(e) {
+    if (!scrubOn || !heroOnScreen) return;
+    if (travado()) { e.preventDefault(); return; }
+    if (Math.abs(e.deltaY) < 1) return;
+    var descendo = e.deltaY > 0;
+    if (!podeAvancar(descendo)) return;   /* antes da 1ª legenda ou depois da última: scroll normal */
+    e.preventDefault();
+    stepTo(idx + (descendo ? 1 : -1));
+  }
+  addEventListener('wheel', heroWheel, { passive: false });
+  var touchY0 = null, touchUsado = false;
+  function heroTouchStart(e) {
+    touchY0 = (scrubOn && heroOnScreen) ? e.touches[0].clientY : null;
+    touchUsado = false;
+  }
+  function heroTouchMove(e) {
+    if (touchY0 === null) return;
+    if (travado() || touchUsado) { e.preventDefault(); return; }
+    var dy = touchY0 - e.touches[0].clientY;
+    if (Math.abs(dy) < 12) return;
+    var descendo = dy > 0;
+    if (!podeAvancar(descendo)) { touchY0 = null; return; }
+    e.preventDefault();
+    touchUsado = true;
+    stepTo(idx + (descendo ? 1 : -1));
+  }
+  function heroTouchEnd() { touchY0 = null; touchUsado = false; }
+  addEventListener('touchstart', heroTouchStart, { passive: true });
+  addEventListener('touchmove', heroTouchMove, { passive: false });
+  addEventListener('touchend', heroTouchEnd, { passive: true });
+  addEventListener('touchcancel', heroTouchEnd, { passive: true });
   new IntersectionObserver(function (es) {
     heroOnScreen = es[0].isIntersecting;
-    if (heroOnScreen && scrubOn) onScroll();
+    if (heroOnScreen && scrubOn) syncIdx(false);
     if (!heroOnScreen && !video.paused) { tocando = false; video.pause(); }
   }, { threshold: 0 }).observe(hero);
   /* O fundo embaçado do menu segue o scroll puro, à parte do scrub do hero: cobre também o trecho em
@@ -429,7 +443,7 @@
     (function ramp(now) {
       var x = clamp((now - t0) / 1400, 0, 1);
       loadK = x * x * (3 - 2 * x);
-      updateCaptions(shown);
+      updateCaptions(BREAKS[idx]);
       if (x < 1) requestAnimationFrame(ramp);
     })(performance.now());
   }
@@ -439,18 +453,14 @@
     scrubOn = true;
     nav.classList.remove('marca-estatica');
     initHeroOnce();
-    addEventListener('scroll', onScroll, { passive: true });
     bands.forEach(function (b) { b.op = -1; b.k = -1; b.on = false; });
-    updateCaptions(heroProgress());
-    onScroll();
-    if (watchRaf === null) watchRaf = requestAnimationFrame(watchStep);
+    syncIdx(true);
   }
   function disableScrub() {
     if (!scrubOn) return;
     scrubOn = false;
-    removeEventListener('scroll', onScroll);
+    trans = null;
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-    if (watchRaf !== null) { cancelAnimationFrame(watchRaf); watchRaf = null; }
     if (!video.paused) { tocando = false; video.pause(); }
   }
   function applyHeroMode() {
