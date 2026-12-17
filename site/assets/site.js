@@ -273,25 +273,14 @@
     if (off !== cueOff) { cueOff = off; cue.classList.toggle('off', off); }
   }
 
-  /* Fluidez: quando o alvo está bem à frente (rolagem rápida), o vídeo toca de verdade, acelerado até
-     3x, em vez de pular de quadro em quadro; perto do alvo e para trás, busca quadro a quadro. */
+  /* Busca quadro a quadro sempre, mesmo rolando rápido. Tocar acelerado (até 3x) pra "ganhar" da
+     rolagem rápida parecia mais fluido, mas o quadro ali é o que o próprio vídeo tem de borrão de
+     movimento tocando rápido — pior que simplesmente saltar pro quadro nítido certo. */
   var tocando = false;
-  var RATE_MAX = coarse ? 2 : 3;
   function driveVideo(t) {
     if (!video.duration) return;
-    var diff = t - video.currentTime;
-    if (diff > 0.3 && !video.ended) {
-      var rate = clamp(diff * 2, 1, RATE_MAX);
-      if (Math.abs(video.playbackRate - rate) > 0.05) video.playbackRate = rate;
-      if (video.paused && !tocando) {
-        tocando = true;
-        var p = video.play();
-        if (p && p.catch) p.catch(function () { tocando = false; });
-      }
-      return;
-    }
     if (tocando || !video.paused) { tocando = false; video.pause(); }
-    if (Math.abs(diff) > 0.001) requestSeek(t);
+    if (Math.abs(t - video.currentTime) > 0.001) requestSeek(t);
   }
 
   function tick(now) {
